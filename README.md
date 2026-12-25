@@ -125,6 +125,26 @@ extension MyEvent: SDXAnalyticsEventConvertible {
 analytics.track(MyEvent.enhanceCompleted(path: .cloud, durationMilliseconds: 1840))
 ```
 
+**Money is the exception: its names live here.** `SDXMonetisationEvent` holds the events every app shares, so two apps
+cannot report one sale differently. Describe a purchase made on this device as an `SDXSale` and record all of its events:
+
+```swift
+let sale = SDXSale(kind: .trial, productID: id, price: price, currency: "USD", storefront: "USA")
+for event in sale.events {
+    analytics.track(event)
+    if let revenue = event.revenue { analytics.purchase(revenue) }
+}
+```
+
+| | events | revenue |
+|---|---|---|
+| `.trial` | `purchase_completed`, `subscription_started`, `trial_started` | none |
+| `.plan` | `purchase_completed`, `subscription_started` | the price paid |
+| `.pack` | `purchase_completed` | the price paid |
+| `.trialConverted` | `trial_converted` | the price |
+
+Optimise ads for `subscription_started`, as a custom event. `SDXStartedTrial` says how a trial ended; the app stores it.
+
 > `SDXAnalyticsFirebase` links **`FirebaseAnalyticsCore`**, which contains no IDFA collection, so
 > adopting this package does not by itself oblige you to declare tracking. If you want the ad
 > identifier, add Firebase's own additive `FirebaseAnalyticsIdentitySupport` product to your app

@@ -25,7 +25,7 @@ public struct SDXAnalyticsEvent: Sendable, Hashable {
 
 /// Lets an adopting app model its events as an enum and hand one straight to `track`.
 ///
-/// The package deliberately does not know any event names. An app conforms its own taxonomy type
+/// The package deliberately does not know any event names but the monetisation ones (`SDXMonetisationEvent`). An app conforms its own taxonomy type
 /// to this and keeps its names in one file, which is the only place they can be reviewed together.
 public protocol SDXAnalyticsEventConvertible: Sendable {
     var analyticsEvent: SDXAnalyticsEvent { get }
